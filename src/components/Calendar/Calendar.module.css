@@ -1,0 +1,231 @@
+.calendar {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  height: 100%;
+}
+
+/* ===== Navigation ===== */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+  background: linear-gradient(to right, #f8fafc, #ffffff);
+}
+
+.navLeft {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  line-height: 1;
+  padding-bottom: 2px;
+}
+
+.navBtn:hover {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.todayBtn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  margin: 0 4px;
+}
+
+.todayBtn:hover {
+  background: var(--accent-light);
+}
+
+.monthTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+}
+
+.eventCount {
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-primary);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* ===== Week day headers ===== */
+.weekDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.weekDay {
+  text-align: center;
+  padding: 10px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.weekDay.sunday { color: #e53e3e; }
+.weekDay.saturday { color: #4a90d9; }
+
+/* ===== Grid ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  flex: 1;
+  overflow-y: auto;
+}
+
+.day {
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  padding: 6px;
+  min-height: 100px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+}
+
+.day:hover {
+  background-color: #f7faff;
+}
+
+.day:nth-child(7n) {
+  border-right: none;
+}
+
+.dayOtherMonth {
+  background-color: #fafafa;
+}
+
+.dayOtherMonth .dayNumber {
+  color: #c8d0d8;
+}
+
+.dayToday {
+  background-color: #ebf4ff;
+}
+
+.dayToday:hover {
+  background-color: #dbeafe;
+}
+
+.daySunday .dayNumber { color: #e53e3e; }
+.daySaturday .dayNumber { color: #4a90d9; }
+
+.dayNumber {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+  line-height: 1;
+}
+
+.todayBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ===== Events ===== */
+.dayEvents {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.eventChip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  line-height: 1.4;
+}
+
+.eventChip:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.eventChipIcon {
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.eventChipTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.eventChipTime {
+  font-size: 10px;
+  opacity: 0.85;
+  margin-right: 3px;
+}
+
+.moreEvents {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 1px 5px;
+  font-weight: 500;
+}

@@ -1,149 +1,129 @@
 import { useState, useCallback } from 'react';
 import styles from './App.module.css';
-import Calendar from './components/Calendar/Calendar';
-import Sidebar from './components/Sidebar/Sidebar';
-import EventModal from './components/EventModal/EventModal';
-import MemberManager from './components/MemberManager/MemberManager';
+import SessionList from './components/SessionList/SessionList';
+import SessionForm from './components/SessionForm/SessionForm';
+import DialogueFacilitation from './components/DialogueFacilitation/DialogueFacilitation';
+import Reflection from './components/Reflection/Reflection';
 import useLocalStorage from './hooks/useLocalStorage';
-import { FamilyEvent, FamilyMember, DEFAULT_MEMBERS } from './types';
-import { toDateString } from './utils/dateUtils';
+import { Session, AppView } from './types';
 
 function App() {
-  const [members, setMembers] = useLocalStorage<FamilyMember[]>('family-members', DEFAULT_MEMBERS);
-  const [events, setEvents] = useLocalStorage<FamilyEvent[]>('family-events', []);
-  const [selectedDate, setSelectedDate] = useState<string>(toDateString(new Date()));
-  const [showEventModal, setShowEventModal] = useState(false);
-  const [editingEvent, setEditingEvent] = useState<FamilyEvent | null>(null);
-  const [showMemberManager, setShowMemberManager] = useState(false);
-  const [filterMemberId, setFilterMemberId] = useState<string | null>(null);
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [sessions, setSessions] = useLocalStorage<Session[]>('philosophy-sessions', []);
+  const [currentView, setCurrentView] = useState<AppView>('list');
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
-  const handleDayClick = useCallback((dateStr: string) => {
-    setSelectedDate(dateStr);
-    setEditingEvent(null);
-    setShowEventModal(true);
+  const activeSession = sessions.find((s) => s.id === activeSessionId) || null;
+
+  const handleCreateSession = useCallback(
+    (session: Session) => {
+      setSessions((prev) => [session, ...prev]);
+      setActiveSessionId(session.id);
+      setCurrentView('facilitation');
+    },
+    [setSessions]
+  );
+
+  const handleUpdateSession = useCallback(
+    (updated: Session) => {
+      setSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    },
+    [setSessions]
+  );
+
+  const handleSelectSession = useCallback((session: Session) => {
+    setActiveSessionId(session.id);
+    if (session.status === 'completed' || session.status === 'reflecting') {
+      setCurrentView('reflection');
+    } else {
+      setCurrentView('facilitation');
+    }
   }, []);
 
-  const handleEventClick = useCallback((event: FamilyEvent) => {
-    setEditingEvent(event);
-    setSelectedDate(event.date);
-    setShowEventModal(true);
+  const handleDeleteSession = useCallback(
+    (id: string) => {
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      setActiveSessionId(null);
+      setCurrentView('list');
+    },
+    [setSessions]
+  );
+
+  const goToList = useCallback(() => {
+    setActiveSessionId(null);
+    setCurrentView('list');
   }, []);
-
-  const handleSaveEvent = useCallback((event: FamilyEvent) => {
-    setEvents((prev) => {
-      const exists = prev.find((e) => e.id === event.id);
-      if (exists) {
-        return prev.map((e) => (e.id === event.id ? event : e));
-      }
-      return [...prev, event];
-    });
-    setShowEventModal(false);
-    setEditingEvent(null);
-  }, [setEvents]);
-
-  const handleDeleteEvent = useCallback((eventId: string) => {
-    setEvents((prev) => prev.filter((e) => e.id !== eventId));
-    setShowEventModal(false);
-    setEditingEvent(null);
-  }, [setEvents]);
-
-  const handleCloseModal = useCallback(() => {
-    setShowEventModal(false);
-    setEditingEvent(null);
-  }, []);
-
-  const filteredEvents = filterMemberId
-    ? events.filter((e) => e.memberId === filterMemberId)
-    : events;
 
   return (
     <div className={styles.app}>
       {/* Header */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <span className={styles.logo}>🏠</span>
-          <h1 className={styles.title}>家族スケジュール</h1>
+          <span className={styles.logo}>🏛️</span>
+          <h1 className={styles.title}>哲学対話</h1>
         </div>
         <div className={styles.headerRight}>
-          <div className={styles.memberFilters}>
-            <button
-              className={`${styles.filterBtn} ${filterMemberId === null ? styles.filterBtnActive : ''}`}
-              onClick={() => setFilterMemberId(null)}
-            >
-              全員
+          {currentView !== 'list' && (
+            <button className={styles.navBtn} onClick={goToList}>
+              セッション一覧
             </button>
-            {members.map((member) => (
-              <button
-                key={member.id}
-                className={`${styles.filterBtn} ${filterMemberId === member.id ? styles.filterBtnActive : ''}`}
-                style={
-                  filterMemberId === member.id
-                    ? { backgroundColor: member.color, borderColor: member.color, color: '#fff' }
-                    : { borderColor: member.color, color: member.color }
-                }
-                onClick={() => setFilterMemberId(filterMemberId === member.id ? null : member.id)}
-              >
-                {member.name}
-              </button>
-            ))}
-          </div>
-          <button
-            className={styles.manageBtn}
-            onClick={() => setShowMemberManager(true)}
-          >
-            <span>👨‍👩‍👧‍👦</span>
-            メンバー管理
-          </button>
+          )}
+          {currentView === 'list' && (
+            <button
+              className={`${styles.navBtn} ${styles.navBtnPrimary}`}
+              onClick={() => setCurrentView('create')}
+            >
+              新規セッション
+            </button>
+          )}
+          {activeSession && currentView === 'facilitation' && activeSession.status !== 'completed' && (
+            <button
+              className={styles.navBtn}
+              onClick={() => {
+                handleDeleteSession(activeSession.id);
+              }}
+            >
+              削除
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Main content */}
+      {/* Main Content */}
       <main className={styles.main}>
-        <div className={styles.calendarArea}>
-          <Calendar
-            currentMonth={currentMonth}
-            onMonthChange={setCurrentMonth}
-            events={filteredEvents}
-            members={members}
-            onDayClick={handleDayClick}
-            onEventClick={handleEventClick}
-          />
+        <div className={styles.mainContent}>
+          {currentView === 'list' && (
+            <SessionList
+              sessions={sessions}
+              onSelect={handleSelectSession}
+              onCreate={() => setCurrentView('create')}
+            />
+          )}
+
+          {currentView === 'create' && (
+            <SessionForm
+              onSave={handleCreateSession}
+              onCancel={goToList}
+            />
+          )}
+
+          {currentView === 'facilitation' && activeSession && (
+            <DialogueFacilitation
+              session={activeSession}
+              onUpdate={handleUpdateSession}
+              onFinish={() => setCurrentView('reflection')}
+              onBack={goToList}
+            />
+          )}
+
+          {currentView === 'reflection' && activeSession && (
+            <Reflection
+              session={activeSession}
+              onUpdate={handleUpdateSession}
+              onBack={goToList}
+            />
+          )}
         </div>
-        <aside className={styles.sidebarArea}>
-          <Sidebar
-            events={filteredEvents}
-            members={members}
-            onEventClick={handleEventClick}
-            onAddEvent={() => {
-              setSelectedDate(toDateString(new Date()));
-              setEditingEvent(null);
-              setShowEventModal(true);
-            }}
-          />
-        </aside>
       </main>
-
-      {/* Event Modal */}
-      {showEventModal && (
-        <EventModal
-          initialDate={selectedDate}
-          event={editingEvent}
-          members={members}
-          onSave={handleSaveEvent}
-          onDelete={handleDeleteEvent}
-          onClose={handleCloseModal}
-        />
-      )}
-
-      {/* Member Manager Modal */}
-      {showMemberManager && (
-        <MemberManager
-          members={members}
-          onUpdateMembers={setMembers}
-          onClose={() => setShowMemberManager(false)}
-        />
-      )}
     </div>
   );
 }

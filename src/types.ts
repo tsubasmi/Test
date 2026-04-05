@@ -1,56 +1,77 @@
-export type EventCategory = 'school' | 'work' | 'medical' | 'hobby' | 'other';
-
-export interface FamilyMember {
+export interface Participant {
   id: string;
   name: string;
   color: string;
 }
 
-export interface FamilyEvent {
+export interface DialogueEntry {
   id: string;
-  title: string;
-  date: string; // ISO date string "YYYY-MM-DD"
-  time?: string; // "HH:mm" optional
-  memberId: string;
-  category: EventCategory;
-  description?: string;
+  participantId: string;
+  content: string;
+  timestamp: number;
+  type: 'opinion' | 'question' | 'response' | 'insight';
 }
 
-export interface AppState {
-  members: FamilyMember[];
-  events: FamilyEvent[];
+export interface Session {
+  id: string;
+  theme: string;
+  description: string;
+  participants: Participant[];
+  entries: DialogueEntry[];
+  status: 'preparing' | 'active' | 'reflecting' | 'completed';
+  createdAt: string;
+  startedAt?: string;
+  endedAt?: string;
+  reflection?: SessionReflection;
+  timerMinutes: number;
 }
 
-export const CATEGORY_LABELS: Record<EventCategory, string> = {
-  school: '学校',
-  work: '仕事',
-  medical: '医療',
-  hobby: '趣味',
-  other: 'その他',
+export interface SessionReflection {
+  summary: string;
+  keyInsights: string[];
+  participantFeedback: { participantId: string; comment: string }[];
+}
+
+export type AppView = 'list' | 'create' | 'facilitation' | 'reflection';
+
+export const ENTRY_TYPE_LABELS: Record<DialogueEntry['type'], string> = {
+  opinion: '意見',
+  question: '問い',
+  response: '応答',
+  insight: '気づき',
 };
 
-export const CATEGORY_ICONS: Record<EventCategory, string> = {
-  school: '🏫',
-  work: '💼',
-  medical: '🏥',
-  hobby: '🎨',
-  other: '📌',
+export const ENTRY_TYPE_ICONS: Record<DialogueEntry['type'], string> = {
+  opinion: '💬',
+  question: '❓',
+  response: '↩️',
+  insight: '💡',
 };
 
-export const DEFAULT_COLORS = [
-  '#4A90D9',
-  '#E87BAF',
-  '#5BAD6F',
-  '#F5A623',
-  '#9B59B6',
-  '#E74C3C',
-  '#1ABC9C',
-  '#F39C12',
+export const DIALOGUE_RULES = [
+  '相手の話を最後まで聞く',
+  '否定せず、まず受け止める',
+  '「なぜ？」を大切にする',
+  '正解を求めない',
+  '自分の考えを素直に話す',
+  '沈黙も大切な時間',
+  '人ではなく意見について考える',
+  '分からないことは「分からない」と言ってよい',
 ];
 
-export const DEFAULT_MEMBERS: FamilyMember[] = [
-  { id: 'member-1', name: 'パパ', color: '#4A90D9' },
-  { id: 'member-2', name: 'ママ', color: '#E87BAF' },
-  { id: 'member-3', name: '子供1', color: '#5BAD6F' },
-  { id: 'member-4', name: '子供2', color: '#F5A623' },
+export const PRESET_COLORS = [
+  '#4A90D9', '#E74C3C', '#2ECC71', '#F39C12',
+  '#9B59B6', '#1ABC9C', '#E67E22', '#3498DB',
+  '#E91E63', '#00BCD4', '#8BC34A', '#FF9800',
+];
+
+export const SAMPLE_THEMES = [
+  '「自由」とは何か？',
+  '嘘をつくことは常に悪いことか？',
+  '幸せとは何か？',
+  '友達と親友の違いは何か？',
+  '公平と平等は同じか？',
+  'ルールはなぜ必要なのか？',
+  '「普通」とは何か？',
+  '人はなぜ学ぶのか？',
 ];

@@ -1,0 +1,48 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  priority: -1
+  actions:
+    - kind: CreateSearchQuery
+      id: createSearchQuery_fb001
+      userInput: =System.Activity.Text
+      result: Topic.SearchQuery
+
+    - kind: SearchAndSummarizeContent
+      id: searchContent_fb002
+      variable: Topic.Answer
+      userInput: =Topic.SearchQuery.SearchQuery
+
+    - kind: ConditionGroup
+      id: conditionGroup_fb003
+      conditions:
+        - id: conditionItem_fb004
+          condition: =!IsBlank(Topic.Answer)
+          actions:
+            - kind: EndDialog
+              id: endDialog_fb005
+              clearTopicQueue: true
+
+      elseActions:
+        - kind: ConditionGroup
+          id: conditionGroup_fb006
+          conditions:
+            - id: conditionItem_fb007
+              condition: =System.FallbackCount < 2
+              actions:
+                - kind: SendActivity
+                  id: sendMessage_fb008
+                  activity:
+                    text:
+                      - うまく理解できませんでした。別の言い方で教えていただけますか？
+                      - ご質問の意図がつかめませんでした。もう少し詳しく教えていただけると助かります。
+
+          elseActions:
+            - kind: SendActivity
+              id: sendMessage_fb009
+              activity: ご質問への回答が見つかりませんでした。担当者にお繋ぎします。
+
+            - kind: BeginDialog
+              id: beginDialog_fb010
+              dialog: helpdesk.topic.Escalate

@@ -1,0 +1,109 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: VPNトラブル
+    triggerQueries:
+      - VPNに接続できない
+      - VPNが繋がらない
+      - リモート接続できない
+      - 在宅勤務で社内に入れない
+      - VPNエラー
+
+  actions:
+    - kind: SendActivity
+      id: sendMessage_vpn001
+      activity:
+        text:
+          - VPN接続のトラブルシューティングをご案内します。
+
+    - kind: Question
+      id: question_vpn002
+      variable: init:Topic.Symptom
+      prompt: どの症状に近いですか？
+      entity:
+        kind: ClosedListEntity
+        items:
+          - id: item_vpn_auth
+            displayName: 認証エラーが出る
+            value: AUTH
+          - id: item_vpn_timeout
+            displayName: タイムアウトする / 繋がらない
+            value: TIMEOUT
+          - id: item_vpn_slow
+            displayName: 接続できるが遅い
+            value: SLOW
+          - id: item_vpn_other
+            displayName: その他
+            value: OTHER
+      alwaysPrompt: true
+      interruptionPolicy:
+        allowInterruption: false
+
+    - kind: ConditionGroup
+      id: conditionGroup_vpn003
+      conditions:
+        - id: conditionItem_vpn004
+          condition: =Topic.Symptom = 'AUTH'
+          actions:
+            - kind: SendActivity
+              id: sendMessage_vpn005
+              activity: |-
+                **認証エラーの場合のチェック項目:**
+
+                1. ユーザー名は「社員番号@example.co.jp」形式になっていますか？
+                2. パスワードは社内システムと同じものを使っていますか？
+                3. 多要素認証 (Microsoft Authenticator) の通知に応答しましたか？
+                4. アカウントがロックされていないか確認 (5回失敗で15分ロック)
+
+        - id: conditionItem_vpn006
+          condition: =Topic.Symptom = 'TIMEOUT'
+          actions:
+            - kind: SendActivity
+              id: sendMessage_vpn007
+              activity: |-
+                **接続タイムアウトの場合のチェック項目:**
+
+                1. インターネット接続自体は使えていますか？ (https://www.google.com にアクセス)
+                2. VPNクライアント (Cisco AnyConnect) を最新バージョンに更新
+                3. PCを再起動して再接続
+                4. 一時的にアンチウイルスソフトを停止して試す
+                5. それでもダメな場合はサーバー障害の可能性あり → 社内ポータルで障害情報を確認
+
+        - id: conditionItem_vpn008
+          condition: =Topic.Symptom = 'SLOW'
+          actions:
+            - kind: SendActivity
+              id: sendMessage_vpn009
+              activity: |-
+                **接続が遅い場合の対処:**
+
+                - 一度切断して再接続するとサーバーが切り替わり改善することがあります
+                - Wi-Fiの場合は有線LANを試してください
+                - 社内ファイルサーバーへの大容量転送は OneDrive 経由を推奨
+
+      elseActions:
+        - kind: SearchAndSummarizeContent
+          id: searchContent_vpn010
+          variable: Topic.Answer
+          userInput: =System.Activity.Text
+
+    - kind: Question
+      id: question_vpn011
+      variable: init:Topic.Resolved
+      prompt: 解決しましたか？
+      entity: BooleanPrebuiltEntity
+      alwaysPrompt: true
+      interruptionPolicy:
+        allowInterruption: false
+
+    - kind: ConditionGroup
+      id: conditionGroup_vpn012
+      conditions:
+        - id: conditionItem_vpn013
+          condition: =Topic.Resolved = false
+          actions:
+            - kind: BeginDialog
+              id: beginDialog_vpn014
+              dialog: helpdesk.topic.Escalate

@@ -1,0 +1,12 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnConversationStart
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendMessage_grt001
+      activity:
+        text:
+          - こんにちは！社内ヘルプデスクボットです。お困りごとはありませんか？
+          - お疲れさまです。ヘルプデスクボットです。本日はどのようなご用件ですか？
+          - こんにちは。IT・HRに関するご質問はお気軽にどうぞ。

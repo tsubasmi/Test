@@ -1,0 +1,7 @@
+# Name: 社内ドキュメント
+# 社内ポータル上のFAQ・マニュアル等を検索対象とする
+# NOTE: 実際の運用前に site URL を社内ポータルの実URLに置き換えてください
+kind: KnowledgeSourceConfiguration
+source:
+  kind: PublicSiteSearchSource
+  site: https://example.co.jp/portal/faq
